@@ -77,10 +77,11 @@ static int check_ssl(apr_pool_t *p, apr_pool_t *plog, apr_pool_t *ptemp, server_
 
 static void register_hooks(apr_pool_t *p)
 {
+    static const char *const before_modsec[] = { "mod_security2.c", NULL };
     (void)p;
     APR_OPTIONAL_HOOK(ssl, pre_handshake, before_handshake, NULL, NULL, APR_HOOK_LAST);
     ap_hook_post_config(check_ssl, NULL, NULL, APR_HOOK_MIDDLE);
-    ap_hook_post_read_request(export_fingerprint, NULL, NULL, APR_HOOK_FIRST);
+    ap_hook_post_read_request(export_fingerprint, NULL, before_modsec, APR_HOOK_REALLY_FIRST);
     ap_hook_fixups(export_fingerprint, NULL, NULL, APR_HOOK_LAST);
 }
 
